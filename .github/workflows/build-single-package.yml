@@ -323,6 +323,11 @@ jobs:
             cp scripts/wifi-scan.py build/usr/local/bin/
             cp scripts/install-firmware.sh build/usr/local/bin/
             cp scripts/install-indi-package.sh build/usr/local/bin/
+            # Since the INDI dependency fix, install-indi-package.sh runs this helper
+            # next to it; older pinsdaemon sources do not have it yet.
+            if [ -f scripts/pins-indi-install.py ]; then
+              install -m 755 scripts/pins-indi-install.py build/usr/local/bin/
+            fi
             cp scripts/ensure-required-packages.sh build/usr/local/bin/
             cp scripts/manage-plugin.sh build/usr/local/bin/
             cp scripts/manage-repository.py build/usr/local/bin/
@@ -398,6 +403,11 @@ jobs:
                 return 1
               fi
             done
+            if grep -q pins-indi-install.py scripts/install-indi-package.sh \
+                && ! grep -Fxq ./usr/local/bin/pins-indi-install.py <<< "$package_contents"; then
+              echo "Pinsdaemon package is missing ./usr/local/bin/pins-indi-install.py" >&2
+              return 1
+            fi
             if dpkg-deb -f "$filename" Depends Recommends | grep -w avahi-utils >/dev/null; then
               echo "pinsdaemon must not Depend on/Recommend avahi-utils (legacy updaters keep it back)" >&2
               return 1
