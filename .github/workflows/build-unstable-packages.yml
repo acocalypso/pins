@@ -229,7 +229,8 @@ jobs:
         apt-get update
         apt-get install -y libudev-dev libjsoncpp-dev libgpiod-dev autoconf autoconf-archive libtool pkg-config
 
-        wget https://mirrors.edge.kernel.org/pub/software/libs/libgpiod/libgpiod-2.2.tar.gz
+        wget -O libgpiod-2.2.tar.gz https://cdn.kernel.org/pub/software/libs/libgpiod/libgpiod-2.2.tar.gz \
+          || wget -O libgpiod-2.2.tar.gz https://www.kernel.org/pub/software/libs/libgpiod/libgpiod-2.2.tar.gz
         tar -xzf libgpiod-2.2.tar.gz
         cd libgpiod-2.2
         ./configure --prefix=/usr --enable-tools=yes --enable-bindings-cxx
