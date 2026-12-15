@@ -328,6 +328,11 @@ jobs:
             if [ -f scripts/pins-indi-install.py ]; then
               install -m 755 scripts/pins-indi-install.py build/usr/local/bin/
             fi
+            # The daemon calls this helper to set the system time; older pinsdaemon
+            # sources do not have it yet.
+            if [ -f scripts/set-system-time.sh ]; then
+              install -m 755 scripts/set-system-time.sh build/usr/local/bin/
+            fi
             cp scripts/ensure-required-packages.sh build/usr/local/bin/
             cp scripts/manage-plugin.sh build/usr/local/bin/
             cp scripts/manage-repository.py build/usr/local/bin/
@@ -406,6 +411,11 @@ jobs:
             if grep -q pins-indi-install.py scripts/install-indi-package.sh \
                 && ! grep -Fxq ./usr/local/bin/pins-indi-install.py <<< "$package_contents"; then
               echo "Pinsdaemon package is missing ./usr/local/bin/pins-indi-install.py" >&2
+              return 1
+            fi
+            if grep -q set-system-time.sh app/main.py \
+                && ! grep -Fxq ./usr/local/bin/set-system-time.sh <<< "$package_contents"; then
+              echo "Pinsdaemon package is missing ./usr/local/bin/set-system-time.sh" >&2
               return 1
             fi
             if dpkg-deb -f "$filename" Depends Recommends | grep -w avahi-utils >/dev/null; then

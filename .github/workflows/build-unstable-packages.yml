@@ -368,6 +368,11 @@ jobs:
             echo "Pinsdaemon package is missing ./usr/local/bin/pins-indi-install.py" >&2
             return 1
           fi
+          if grep -q set-system-time.sh app/main.py \
+              && ! grep -Fxq ./usr/local/bin/set-system-time.sh <<< "$package_contents"; then
+            echo "Pinsdaemon package is missing ./usr/local/bin/set-system-time.sh" >&2
+            return 1
+          fi
           # Legacy pinsdaemon updaters keep back a pinsdaemon with a new Depends or
           # Recommends; avahi-utils is installed at runtime instead.
           if dpkg-deb -f "$deb_path" Depends Recommends | grep -w avahi-utils >/dev/null; then
