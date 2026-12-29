@@ -598,7 +598,7 @@ jobs:
             local tmp_dir="$plugin_dir/frontend-build"
 
             rm -rf "$tmp_dir" "$plugin_dir/app"
-            git clone --branch develop --single-branch https://github.com/Touch-N-Stars/Touch-N-Stars.git "$tmp_dir"
+            git clone --branch master --single-branch https://github.com/Touch-N-Stars/Touch-N-Stars.git "$tmp_dir"
             pushd "$tmp_dir" >/dev/null
             npm install
             npm run build
