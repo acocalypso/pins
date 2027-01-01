@@ -138,6 +138,13 @@ jobs:
         ref: unstable
         path: source/NINA.Plugins/pins.LuckyCapture
         persist-credentials: false
+    - name: Checkout PredictiveFocus plugin main
+      uses: actions/checkout@v4
+      with:
+        repository: nitr57/pins.PredictiveFocus
+        ref: main
+        path: source/NINA.Plugins/pins.PredictiveFocus
+        persist-credentials: false
     # The MLAstro RPA plugin has no unstable branch; main is its only line of development.
     - name: Checkout MLAstro RPA plugin
       uses: actions/checkout@v4
@@ -217,6 +224,7 @@ jobs:
         echo "ninaapi_sha=$(git -C NINA.Plugins/ninaAPI rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         echo "touch_plugin_sha=$(git -C NINA.Plugins/Touch-N-Stars rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         echo "luckycapture_sha=$(git -C NINA.Plugins/pins.LuckyCapture rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        echo "predictivefocus_sha=$(git -C NINA.Plugins/pins.PredictiveFocus rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         echo "livestack_sha=$(git -C NINA.Plugins/LiveStack rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         echo "mlastro_sha=$(git -C NINA.Plugins/pins-mlastro-rpa rev-parse HEAD)" >> "$GITHUB_OUTPUT"
         echo "joko_sha=$(git -C NINA.Plugins/joko.nina.plugins rev-parse HEAD)" >> "$GITHUB_OUTPUT"
@@ -455,7 +463,7 @@ jobs:
           local assembly_regex=""
           local runtime_dependencies="${4:-}"
           local source_args=()
-          if [ "$deb_package" = "pins-plugin-luckycapture" ] || [ "$deb_package" = "pins-plugin-mlastrorpa" ]; then
+          if [ "$deb_package" = "pins-plugin-luckycapture" ] || [ "$deb_package" = "pins-plugin-mlastrorpa" ] || [ "$deb_package" = "pins-plugin-predictivefocus" ]; then
             source_args=(-p:PinsRoot="$(pwd)")
           fi
 
@@ -530,7 +538,9 @@ jobs:
           mkdir -p "$install_root"
 
           core_publish_dir="${PUBLISH_DIRECTORY}/${TARGET_RUNTIME}"
-          if [ "$deb_package" = "pins-plugin-luckycapture" ]; then
+          if [ "$deb_package" = "pins-plugin-predictivefocus" ]; then
+            install -m 0644 "$tfm_dir/PINS.PredictiveFocus.dll" "$install_root/"
+          elif [ "$deb_package" = "pins-plugin-luckycapture" ]; then
             # PINS supplies the host assemblies; ship only this plugin's own files.
             rsync -a --include='/PINS.LuckyCapture.*' --exclude='*' "$tfm_dir/" "$install_root/"
           elif [ "$deb_package" = "pins-plugin-mlastrorpa" ]; then
@@ -625,6 +635,11 @@ jobs:
         test -s "$lucky_install_root/PINS.LuckyCapture.dll"
         test ! -e "$lucky_install_root/NINA.Plugin.dll"
 
+        build_plugin_package "NINA.Plugins/pins.PredictiveFocus/src/PINS.PredictiveFocus/PINS.PredictiveFocus.csproj" "PredictiveFocus" "pins-plugin-predictivefocus"
+        predictive_install_root="${PLUGIN_DEB_BASE}/pins-plugin-predictivefocus${PLUGINS_INSTALL_BASE}/PredictiveFocus"
+        test -s "$predictive_install_root/PINS.PredictiveFocus.dll"
+        test ! -e "$predictive_install_root/NINA.Plugin.dll"
+
         build_plugin_package "NINA.Plugins/LiveStack/nina.plugin.livestack.csproj" "LiveStack" "pins-plugin-livestack"
         livestack_install_root="${PLUGIN_DEB_BASE}/pins-plugin-livestack${PLUGINS_INSTALL_BASE}/LiveStack"
         test -s "$livestack_install_root/nina.plugin.livestack.dll"
@@ -644,9 +659,9 @@ jobs:
         test -s "$joko_install_root/NINA.Joko.Plugins.HocusFocus.dll"
 
         shopt -s nullglob
-        packages=(artifacts/pins_*.deb artifacts/pinsdaemon_*.deb artifacts/plugins/pins-plugin-ninaapi_*.deb artifacts/plugins/pins-plugin-touch-n-stars_*.deb artifacts/plugins/pins-plugin-luckycapture_*.deb artifacts/plugins/pins-plugin-livestack_*.deb artifacts/plugins/pins-plugin-mlastrorpa_*.deb artifacts/plugins/pins-plugin-joko_*.deb)
-        if [ "${#packages[@]}" -ne 8 ]; then
-          echo "Expected PINS, pinsdaemon, ninaAPI, Touch-N-Stars, LuckyCapture, LiveStack, MLAstro RPA and Hocus Focus packages." >&2
+        packages=(artifacts/pins_*.deb artifacts/pinsdaemon_*.deb artifacts/plugins/pins-plugin-ninaapi_*.deb artifacts/plugins/pins-plugin-touch-n-stars_*.deb artifacts/plugins/pins-plugin-luckycapture_*.deb artifacts/plugins/pins-plugin-predictivefocus_*.deb artifacts/plugins/pins-plugin-livestack_*.deb artifacts/plugins/pins-plugin-mlastrorpa_*.deb artifacts/plugins/pins-plugin-joko_*.deb)
+        if [ "${#packages[@]}" -ne 9 ]; then
+          echo "Expected PINS, pinsdaemon, ninaAPI, Touch-N-Stars, LuckyCapture, Predictive Focus, LiveStack, MLAstro RPA and Hocus Focus packages." >&2
           exit 1
         fi
         install_packages=()
@@ -673,7 +688,7 @@ jobs:
       with:
         tag_name: ${{ steps.meta.outputs.release_tag }}
         target_commitish: ${{ github.sha }}
-        name: PINS + pinsdaemon + ninaAPI + Touch-N-Stars + LuckyCapture + LiveStack + MLAstro RPA + Hocus Focus unstable ${{ steps.meta.outputs.release_tag }}
+        name: PINS + pinsdaemon + ninaAPI + Touch-N-Stars + LuckyCapture + Predictive Focus + LiveStack + MLAstro RPA + Hocus Focus unstable ${{ steps.meta.outputs.release_tag }}
         prerelease: true
         make_latest: 'false'
         fail_on_unmatched_files: true
@@ -687,16 +702,17 @@ jobs:
           Touch-N-Stars plugin: https://github.com/nitr57/N.I.N.A-Plugin-for-Touch-N-Stars/commit/${{ steps.meta.outputs.touch_plugin_sha }}
           Touch-N-Stars frontend: https://github.com/Touch-N-Stars/Touch-N-Stars/commit/${{ steps.meta.outputs.touch_frontend_sha }}
           LuckyCapture: https://github.com/acocalypso/pins.LuckyCapture/commit/${{ steps.meta.outputs.luckycapture_sha }}
+          PredictiveFocus: https://github.com/nitr57/pins.PredictiveFocus/commit/${{ steps.meta.outputs.predictivefocus_sha }}
           LiveStack: https://github.com/nitr57/nina.plugin.livestack/commit/${{ steps.meta.outputs.livestack_sha }}
           MLAstro RPA: https://github.com/acocalypso/pins-mlastro-rpa/commit/${{ steps.meta.outputs.mlastro_sha }}
           Hocus Focus: https://github.com/nitr57/joko.nina.plugins/commit/${{ steps.meta.outputs.joko_sha }}
 
-          Install all eight packages together. Plugins require the exact PINS version included in this release.
+          Install all nine packages together. Plugins require the exact PINS version included in this release.
           LuckyCapture requires FFmpeg for lossless AVI capture.
           MLAstro RPA needs the MLAstro relay routes in ninaAPI and, for automated alignment, the PolarAlignment (TPPA) plugin, which is not part of this release.
           Excluded System.Drawing.Common compatibility references are pinned to 10.0.12 for reproducible Linux restores.
           Install when PINS is idle: the core package stops/restarts the service during upgrade.
-          Restart PINS after all eight packages finish installing to load their final configuration.
+          Restart PINS after all nine packages finish installing to load their final configuration.
         files: ${{ steps.build.outputs.release_files }}
       env:
         GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
