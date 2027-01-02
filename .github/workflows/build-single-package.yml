@@ -575,7 +575,7 @@ jobs:
                 git clone https://github.com/nitr57/nina.plugin.polaralignment NINA.Plugins/PolarAlignment
                 ;;
               plugin-touch-n-stars)
-                git clone --branch develop --single-branch https://github.com/nitr57/N.I.N.A-Plugin-for-Touch-N-Stars NINA.Plugins/Touch-N-Stars
+                git clone --branch main --single-branch https://github.com/Touch-N-Stars/N.I.N.A-Plugin-for-Touch-N-Stars NINA.Plugins/Touch-N-Stars
                 ;;
               plugin-predictivefocus)
                 git clone --branch main --single-branch https://github.com/nitr57/pins.PredictiveFocus.git NINA.Plugins/pins.PredictiveFocus

@@ -124,11 +124,11 @@ jobs:
         ref: unstable
         path: source/NINA.Plugins/ninaAPI
         persist-credentials: false
-    - name: Checkout Touch-N-Stars plugin unstable
+    - name: Checkout Touch-N-Stars plugin (develop)
       uses: actions/checkout@v4
       with:
-        repository: nitr57/N.I.N.A-Plugin-for-Touch-N-Stars
-        ref: unstable
+        repository: Touch-N-Stars/N.I.N.A-Plugin-for-Touch-N-Stars
+        ref: develop
         path: source/NINA.Plugins/Touch-N-Stars
         persist-credentials: false
     - name: Checkout LuckyCapture plugin unstable
@@ -167,7 +167,7 @@ jobs:
         ref: unstable
         path: source/NINA.Plugins/joko.nina.plugins
         persist-credentials: false
-    - name: Checkout Touch-N-Stars LuckyCapture frontend
+    - name: Checkout Touch-N-Stars frontend (develop)
       uses: actions/checkout@v4
       with:
         repository: Touch-N-Stars/Touch-N-Stars
@@ -693,13 +693,13 @@ jobs:
         make_latest: 'false'
         fail_on_unmatched_files: true
         body: |
-          Unstable Debian Trixie ARM64 packages built from nitr57/pins unstable and plugin unstable branches, with the Touch-N-Stars frontend from develop.
+          Unstable Debian Trixie ARM64 packages built from nitr57/pins unstable, with the Touch-N-Stars plugin and frontend from develop.
 
           PINS: https://github.com/nitr57/pins/commit/${{ steps.meta.outputs.pins_sha }}
           pinsdaemon: https://github.com/Touch-N-Stars/pinsdaemon/commit/${{ steps.meta.outputs.pinsdaemon_sha }}
           ninaAPI: https://github.com/nitr57/ninaAPI/commit/${{ steps.meta.outputs.ninaapi_sha }}
 
-          Touch-N-Stars plugin: https://github.com/nitr57/N.I.N.A-Plugin-for-Touch-N-Stars/commit/${{ steps.meta.outputs.touch_plugin_sha }}
+          Touch-N-Stars plugin: https://github.com/Touch-N-Stars/N.I.N.A-Plugin-for-Touch-N-Stars/commit/${{ steps.meta.outputs.touch_plugin_sha }}
           Touch-N-Stars frontend: https://github.com/Touch-N-Stars/Touch-N-Stars/commit/${{ steps.meta.outputs.touch_frontend_sha }}
           LuckyCapture: https://github.com/acocalypso/pins.LuckyCapture/commit/${{ steps.meta.outputs.luckycapture_sha }}
           PredictiveFocus: https://github.com/nitr57/pins.PredictiveFocus/commit/${{ steps.meta.outputs.predictivefocus_sha }}

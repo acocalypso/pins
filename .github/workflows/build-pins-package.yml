@@ -98,9 +98,9 @@ jobs:
 
           mkdir -p NINA.Plugins
 
-          # Clone N.I.N.A-Plugin-for-Touch-N-Stars (branch develop) -> NINA.Plugins/Touch-N-Stars
+          # Clone N.I.N.A-Plugin-for-Touch-N-Stars (branch main) -> NINA.Plugins/Touch-N-Stars
           rm -rf "NINA.Plugins/Touch-N-Stars"
-          git clone --branch develop --single-branch https://github.com/nitr57/N.I.N.A-Plugin-for-Touch-N-Stars "NINA.Plugins/Touch-N-Stars"
+          git clone --branch main --single-branch https://github.com/Touch-N-Stars/N.I.N.A-Plugin-for-Touch-N-Stars "NINA.Plugins/Touch-N-Stars"
 
           # Clone joko.nina.plugins -> NINA.Plugins/joko.nina.plugins
           rm -rf "NINA.Plugins/joko.nina.plugins"
